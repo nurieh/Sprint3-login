@@ -1,30 +1,34 @@
 package com.example.fresko.ui.fragments;
 
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.ViewGroup;
+import android.view.View;
 import android.widget.TextView;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.*;
+import com.example.fresko.R;
+import com.example.fresko.network.ApiClient;
+import com.example.fresko.ui.adapters.PedidoAdapter;
+import org.json.JSONObject;
 
 public class PedidosFragment extends Fragment {
+    public PedidosFragment() { super(R.layout.fragment_lista); }
 
-    @Nullable
     @Override
-    public android.view.View onCreateView(
-            @NonNull android.view.LayoutInflater inflater,
-            @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
+    public void onViewCreated(View view, Bundle state) {
+        view.findViewById(R.id.btnConfirmar).setVisibility(View.GONE);
+        TextView aviso = view.findViewById(R.id.txtResumen);
+        aviso.setText("Cargando pedidos…");
+        RecyclerView lista = view.findViewById(R.id.rvLista);
+        lista.setLayoutManager(new LinearLayoutManager(requireContext()));
+        ApiClient.pedir("historial_pedidos.php", null, new ApiClient.Respuesta() {
+            @Override
+            public void ok(JSONObject json) throws Exception {
+                lista.setAdapter(new PedidoAdapter(json.getJSONArray("pedidos")));
+                aviso.setText(json.getJSONArray("pedidos").length() == 0 ? "Aún no hay pedidos" : "");
+            }
 
-        TextView texto = new TextView(requireContext());
-
-        texto.setText("Historial de pedidos");
-        texto.setTextSize(24);
-        texto.setTextColor(0xFF172033);
-        texto.setGravity(Gravity.CENTER);
-
-        return texto;
+            @Override
+            public void error(String mensaje) { aviso.setText(mensaje); }
+        });
     }
 }

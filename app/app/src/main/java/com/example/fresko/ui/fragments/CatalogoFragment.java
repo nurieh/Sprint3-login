@@ -1,31 +1,83 @@
 package com.example.fresko.ui.fragments;
 
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.fresko.MainActivity;
+import com.example.fresko.R;
+import com.example.fresko.database.FreskoDbHelper;
+import com.example.fresko.model.Producto;
+import com.example.fresko.ui.adapters.ProductoAdapter;
+
+import android.widget.Toast;
+import com.example.fresko.network.ApiClient;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CatalogoFragment extends Fragment {
 
-    @Nullable
+    public CatalogoFragment() {
+        super(R.layout.fragment_catalogo);
+    }
+
     @Override
-    public View onCreateView(
-            @NonNull android.view.LayoutInflater inflater,
-            @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        List<Producto> productos = new ArrayList<>();
+        View cargando = view.findViewById(R.id.progreso);
 
-        TextView texto = new TextView(requireContext());
+        ProductoAdapter adapter = new ProductoAdapter(productos,
+                new FreskoDbHelper(requireContext()),
+                () -> ((MainActivity) requireActivity()).actualizarBadge());
 
-        texto.setText("Catálogo de productos");
-        texto.setTextSize(24);
-        texto.setTextColor(0xFF172033);
-        texto.setGravity(Gravity.CENTER);
+        RecyclerView lista = view.findViewById(R.id.rvProductos);
+        lista.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        lista.setAdapter(adapter);
 
-        return texto;
+        SearchView buscador = view.findViewById(R.id.buscador);
+        buscador.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                return false;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String texto) {
+                adapter.filtrar(texto);
+                return true;
+            }
+        });
+    
+        ApiClient.pedir("productos.php", null, new ApiClient.Respuesta() {
+            @Override
+            public void ok(JSONObject json) throws Exception {
+                if (getView() != view) return;
+                cargando.setVisibility(View.GONE);
+                JSONArray a = json.getJSONArray("productos");
+                for (int i = 0; i < a.length(); i++) {
+                    JSONObject o = a.getJSONObject(i);
+                    productos.add(new Producto(o.getInt("id"), o.getString("nombre"),
+                            o.getString("categoria"), o.getDouble("precio"),
+                            o.getInt("stock"), o.optString("imagen_url")));
+                }
+                adapter.cargar();
+                adapter.filtrar(buscador.getQuery().toString());
+            }
+
+            @Override
+            public void error(String mensaje) {
+                if (getView() != view) return;
+                cargando.setVisibility(View.GONE);
+                Toast.makeText(requireContext(), mensaje, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 }

@@ -5,61 +5,43 @@ import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
-import com.example.fresko.ui.fragments.CatalogoFragment;
+import com.example.fresko.database.FreskoDbHelper;
 import com.example.fresko.ui.fragments.CarritoFragment;
+import com.example.fresko.ui.fragments.CatalogoFragment;
 import com.example.fresko.ui.fragments.PedidosFragment;
-
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
 
-    private BottomNavigationView bottomNavigation;
+    private BottomNavigationView navegacion;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         setContentView(R.layout.activity_main);
+        navegacion = findViewById(R.id.bottom_navigation);
 
-        // Conectamos la navegación inferior
-        bottomNavigation = findViewById(R.id.bottom_navigation);
+        if (savedInstanceState == null) cargar(new CatalogoFragment());
 
-        // Mostramos el catálogo al iniciar la aplicación
-        if (savedInstanceState == null) {
-            cargarFragment(new CatalogoFragment());
-        }
-
-        // Detectamos qué opción selecciona el usuario
-        bottomNavigation.setOnItemSelectedListener(item -> {
-
-            Fragment fragment = null;
-
+        navegacion.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
-
-            if (id == R.id.nav_catalogo) {
-                fragment = new CatalogoFragment();
-
-            } else if (id == R.id.nav_carrito) {
-                fragment = new CarritoFragment();
-
-            } else if (id == R.id.nav_pedidos) {
-                fragment = new PedidosFragment();
-            }
-
-            if (fragment != null) {
-                cargarFragment(fragment);
-                return true;
-            }
-
-            return false;
+            if (id == R.id.nav_catalogo) cargar(new CatalogoFragment());
+            else if (id == R.id.nav_carrito) cargar(new CarritoFragment());
+            else if (id == R.id.nav_pedidos) cargar(new PedidosFragment());
+            return true;
         });
+
+        actualizarBadge();
     }
 
-    // Método para cambiar el fragment mostrado
-    private void cargarFragment(Fragment fragment) {
+    public void actualizarBadge() {
+        int unidades = new FreskoDbHelper(this).contarUnidades();
+        if (unidades > 0) navegacion.getOrCreateBadge(R.id.nav_carrito).setNumber(unidades);
+        else navegacion.removeBadge(R.id.nav_carrito);
+    }
 
-        getSupportFragmentManager()
-                .beginTransaction()
+    private void cargar(Fragment fragment) {
+        getSupportFragmentManager().beginTransaction()
                 .replace(R.id.fragment_container, fragment)
                 .commit();
     }

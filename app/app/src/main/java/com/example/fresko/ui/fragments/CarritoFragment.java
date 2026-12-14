@@ -1,30 +1,106 @@
 package com.example.fresko.ui.fragments;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
-import android.view.Gravity;
-import android.view.ViewGroup;
-import android.widget.TextView;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
+import android.view.View;
+import android.widget.*;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.*;
+import com.example.fresko.*;
+import com.example.fresko.database.FreskoDbHelper;
+import com.example.fresko.model.ItemCarrito;
+import com.example.fresko.network.ApiClient;
+import com.example.fresko.ui.adapters.CarritoAdapter;
+import org.json.*;
+import java.util.List;
 
 public class CarritoFragment extends Fragment {
+    private FreskoDbHelper db;
+    private List<ItemCarrito> items;
+    private TextView resumen;
 
-    @Nullable
+    public CarritoFragment() { super(R.layout.fragment_lista); }
+
     @Override
-    public android.view.View onCreateView(
-            @NonNull android.view.LayoutInflater inflater,
-            @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
+    public void onViewCreated(View view, Bundle state) {
+        db = new FreskoDbHelper(requireContext().getApplicationContext());
+        items = db.leerCarrito();
+        resumen = view.findViewById(R.id.txtResumen);
+        RecyclerView lista = view.findViewById(R.id.rvLista);
+        lista.setLayoutManager(new LinearLayoutManager(requireContext()));
+        lista.setAdapter(new CarritoAdapter(items, db, this::actualizar));
+        view.findViewById(R.id.btnConfirmar).setOnClickListener(this::pedirDatos);
+        actualizar();
+    }
 
-        TextView texto = new TextView(requireContext());
+    private double total() {
+        double t = 0;
+        for (ItemCarrito i : items) t += i.getSubtotal();
+        return Math.round(t * 100) / 100.0;
+    }
 
-        texto.setText("Tu carrito está vacío");
-        texto.setTextSize(24);
-        texto.setTextColor(0xFF172033);
-        texto.setGravity(Gravity.CENTER);
+    // Los precios incluyen IVA (10%)
+    private void actualizar() {
+        double t = total();
+        resumen.setText(items.isEmpty() ? "Tu carrito está vacío" : String.format(
+                "Base: %.2f €\nIVA 10%%: %.2f €\nTotal: %.2f €", t / 1.1, t - t / 1.1, t));
+        ((MainActivity) requireActivity()).actualizarBadge();
+    }
 
-        return texto;
+    private void pedirDatos(View boton) {
+        if (items.isEmpty()) {
+            Toast.makeText(requireContext(), "El carrito está vacío", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        LinearLayout caja = new LinearLayout(requireContext());
+        caja.setOrientation(LinearLayout.VERTICAL);
+        EditText nombre = new EditText(requireContext());
+        nombre.setHint("Nombre");
+        EditText direccion = new EditText(requireContext());
+        direccion.setHint("Dirección");
+        caja.addView(nombre);
+        caja.addView(direccion);
+        new AlertDialog.Builder(requireContext()).setTitle("Datos del pedido").setView(caja)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Enviar", (d, w) -> {
+                    String n = nombre.getText().toString().trim();
+                    String dir = direccion.getText().toString().trim();
+                    if (n.isEmpty() || dir.isEmpty())
+                        Toast.makeText(requireContext(), "Rellena los dos campos", Toast.LENGTH_SHORT).show();
+                    else enviar(boton, n, dir);
+                }).show();
+    }
+
+    private void enviar(View boton, String nombre, String direccion) {
+        JSONObject pedido = new JSONObject();
+        try {
+            JSONArray lineas = new JSONArray();
+            for (ItemCarrito i : items) lineas.put(new JSONObject()
+                    .put("producto_id", i.getProducto().getId())
+                    .put("cantidad", i.getCantidad())
+                    .put("precio_unitario", i.getProducto().getPrecio()));
+            pedido.put("cliente_nombre", nombre).put("direccion", direccion)
+                    .put("total", total()).put("lineas", lineas);
+        } catch (JSONException e) { return; }
+        boton.setEnabled(false);
+        android.content.Context app = requireContext().getApplicationContext();
+        ApiClient.pedir("crear_pedido.php", pedido, new ApiClient.Respuesta() {
+            @Override
+            public void ok(JSONObject json) throws Exception {
+                db.vaciarCarrito();
+                Toast.makeText(app, "Pedido #" + json.getInt("pedido_id") + " confirmado", Toast.LENGTH_LONG).show();
+                if (!isAdded()) return;
+                items.clear();
+                ((RecyclerView) requireView().findViewById(R.id.rvLista)).getAdapter().notifyDataSetChanged();
+                actualizar();
+                boton.setEnabled(true);
+            }
+
+            @Override
+            public void error(String mensaje) {
+                boton.setEnabled(true);
+                Toast.makeText(app, mensaje, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 }
