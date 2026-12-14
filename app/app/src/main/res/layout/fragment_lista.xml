@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp">
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvLista"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <TextView android:id="@+id/txtResumen"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/text_dark" android:textSize="17sp" />
+    <Button android:id="@+id/btnConfirmar"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:backgroundTint="@color/primary_blue" android:textColor="@color/white"
+        android:text="Confirmar pedido" />
+</LinearLayout>

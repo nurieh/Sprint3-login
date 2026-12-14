@@ -66,7 +66,7 @@ public class CatalogoFragment extends Fragment {
                     JSONObject o = a.getJSONObject(i);
                     productos.add(new Producto(o.getInt("id"), o.getString("nombre"),
                             o.getString("categoria"), o.getDouble("precio"),
-                            o.getInt("stock"), o.optString("imagen_url")));
+                            o.getInt("stock"), o.optString("imagen")));
                 }
                 adapter.cargar();
                 adapter.filtrar(buscador.getQuery().toString());

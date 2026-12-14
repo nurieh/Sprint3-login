@@ -72,35 +72,66 @@ public class CarritoFragment extends Fragment {
     }
 
     private void enviar(View boton, String nombre, String direccion) {
+
         JSONObject pedido = new JSONObject();
+
         try {
-            JSONArray lineas = new JSONArray();
-            for (ItemCarrito i : items) lineas.put(new JSONObject()
-                    .put("producto_id", i.getProducto().getId())
-                    .put("cantidad", i.getCantidad())
-                    .put("precio_unitario", i.getProducto().getPrecio()));
-            pedido.put("cliente_nombre", nombre).put("direccion", direccion)
-                    .put("total", total()).put("lineas", lineas);
-        } catch (JSONException e) { return; }
-        boton.setEnabled(false);
-        android.content.Context app = requireContext().getApplicationContext();
-        ApiClient.pedir("crear_pedido.php", pedido, new ApiClient.Respuesta() {
-            @Override
-            public void ok(JSONObject json) throws Exception {
-                db.vaciarCarrito();
-                Toast.makeText(app, "Pedido #" + json.getInt("pedido_id") + " confirmado", Toast.LENGTH_LONG).show();
-                if (!isAdded()) return;
-                items.clear();
-                ((RecyclerView) requireView().findViewById(R.id.rvLista)).getAdapter().notifyDataSetChanged();
-                actualizar();
-                boton.setEnabled(true);
+            JSONArray productos = new JSONArray();
+
+            for (ItemCarrito i : items) {
+                JSONObject producto = new JSONObject();
+
+                producto.put("producto_id", i.getProducto().getId());
+                producto.put("cantidad", i.getCantidad());
+
+                productos.put(producto);
             }
 
-            @Override
-            public void error(String mensaje) {
-                boton.setEnabled(true);
-                Toast.makeText(app, mensaje, Toast.LENGTH_LONG).show();
-            }
-        });
+            pedido.put("productos", productos);
+
+        } catch (JSONException e) {
+            Toast.makeText(requireContext(),
+                    "Error preparando el pedido",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        boton.setEnabled(false);
+
+        ApiClient.pedir("crear_pedido.php", pedido,
+                new ApiClient.Respuesta() {
+
+                    @Override
+                    public void ok(JSONObject json) throws Exception {
+
+                        int idPedido = json.getInt("pedido_id");
+                        double totalServidor = json.getDouble("total");
+
+                        db.vaciarCarrito();
+                        items.clear();
+
+                        Toast.makeText(requireContext(),
+                                "Pedido #" + idPedido +
+                                        " confirmado: " + totalServidor + " €",
+                                Toast.LENGTH_LONG).show();
+
+                        if (!isAdded()) return;
+
+                        RecyclerView lista = requireView().findViewById(R.id.rvLista);
+                        lista.getAdapter().notifyDataSetChanged();
+
+                        actualizar();
+                        boton.setEnabled(true);
+                    }
+
+                    @Override
+                    public void error(String mensaje) {
+                        boton.setEnabled(true);
+
+                        Toast.makeText(requireContext(),
+                                mensaje,
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
     }
 }

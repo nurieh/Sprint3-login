@@ -45,8 +45,11 @@ public class ApiClient {
                     while ((linea = in.readLine()) != null) texto.append(linea);
                 }
                 JSONObject json = new JSONObject(texto.toString());
-                if (!"ok".equals(json.optString("estado")))
-                    throw new IOException(json.optString("mensaje", "Error del servidor"));
+                if (!json.optBoolean("success", false)) {
+                    throw new IOException(
+                            json.optString("mensaje", "Error del servidor")
+                    );
+                }
                 UI.post(() -> {
                     try { r.ok(json); } catch (Exception e) { r.error("Respuesta no válida"); }
                 });
