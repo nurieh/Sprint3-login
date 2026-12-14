@@ -1,25 +1,24 @@
+
 <?php
 
-// Datos de conexion
-$host = "localhost";
+$host = "127.0.0.1";
 $usuario = "root";
-$password = "";
-$base_datos = "fresko_db";
+$password = "root";
+$basedatos = "fresko_db";
+$puerto = 3306;
 
-// Crear conexion
-$conn = new mysqli(
+$conexion = new mysqli(
     $host,
     $usuario,
     $password,
-    $base_datos
+    $basedatos,
+    $puerto
 );
 
-// Comprobar conexion
-if ($conn->connect_error) {
-    die("Error de conexion: " . $conn->connect_error);
+if ($conexion->connect_error) {
+    die("Error de conexión: " . $conexion->connect_error);
 }
 
-// Configurar caracteres UTF-8
-$conn->set_charset("utf8mb4");
+$conexion->set_charset("utf8mb4");
 
 ?>
