@@ -125,11 +125,29 @@ try {
     $conn->begin_transaction();
 
     // Crear pedido inicialmente con total 0
-    $sql_pedido = "INSERT INTO pedidos (total) VALUES (0.00)";
+    $nombre = trim($datos["nombre_cliente"] ?? "");
+    $direccion = trim($datos["direccion_entrega"] ?? "");
 
-    $conn->query($sql_pedido);
+    if ($nombre === "" || $direccion === "") {
+        throw new Exception("Faltan los datos del cliente");
+    }
+
+    if (strlen($nombre) > 100 || strlen($direccion) > 255) {
+        throw new Exception("Los datos introducidos son demasiado largos");
+    }
+
+    $sql_pedido = "
+        INSERT INTO pedidos
+        (nombre_cliente, direccion_entrega, total)
+        VALUES (?, ?, 0.00)
+    ";
+
+    $stmt_pedido = $conn->prepare($sql_pedido);
+    $stmt_pedido->bind_param("ss", $nombre, $direccion);
+    $stmt_pedido->execute();
 
     $pedido_id = $conn->insert_id;
+    $stmt_pedido->close();
 
     $total_centimos = 0;
 
