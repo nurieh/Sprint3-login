@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
     <color name="navy">#0B1930</color>
     <color name="dark_blue">#142B4D</color>
     <color name="primary_blue">#2563EB</color>
     <color name="light_blue">#60A5FA</color>
     <color name="background">#F4F7FC</color>
-    <color name="white">#FFFFFF</color>
     <color name="text_dark">#172033</color>
     <color name="text_secondary">#718096</color>
 </resources>

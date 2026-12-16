@@ -32,6 +32,7 @@ $sql = "SELECT
             imagen,
             stock
         FROM productos
+        WHERE stock > 0
         ORDER BY id ASC";
 
 $resultado = $conn->query($sql);

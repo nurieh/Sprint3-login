@@ -29,6 +29,10 @@ public class CatalogoFragment extends Fragment {
         super(R.layout.fragment_catalogo);
     }
 
+    private static String urlImagen(String f) {
+        return f.isEmpty() || f.startsWith("http") ? f : ApiClient.IMAGENES + f;
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         List<Producto> productos = new ArrayList<>();
@@ -66,7 +70,7 @@ public class CatalogoFragment extends Fragment {
                     JSONObject o = a.getJSONObject(i);
                     productos.add(new Producto(o.getInt("id"), o.getString("nombre"),
                             o.getString("categoria"), o.getDouble("precio"),
-                            o.getInt("stock"), o.optString("imagen")));
+                            o.getInt("stock"), urlImagen(o.optString("imagen"))));
                 }
                 adapter.cargar();
                 adapter.filtrar(buscador.getQuery().toString());

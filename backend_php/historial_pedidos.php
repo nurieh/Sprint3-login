@@ -27,8 +27,7 @@ try {
             p.fecha,
             p.total,
             p.estado,
-            p.nombre_cliente,
-            p.direccion_entrega,
+            p.cliente_nombre,
             lp.producto_id,
             pr.nombre AS nombre_producto,
             lp.cantidad,
@@ -62,8 +61,7 @@ try {
                 "fecha" => $fila["fecha"],
                 "total" => (float) $fila["total"],
                 "estado" => $fila["estado"],
-                "nombre_cliente" => $fila["nombre_cliente"],
-                "direccion_entrega" => $fila["direccion_entrega"],
+                "cliente_nombre" => $fila["cliente_nombre"],
                 "productos" => []
             ];
         }
