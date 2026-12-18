@@ -16,6 +16,8 @@ import com.example.fresko.database.FreskoDbHelper;
 import com.example.fresko.model.Producto;
 import com.example.fresko.ui.adapters.ProductoAdapter;
 
+import android.util.Log;
+import android.widget.TextView;
 import android.widget.Toast;
 import com.example.fresko.network.ApiClient;
 import org.json.JSONArray;
@@ -37,6 +39,7 @@ public class CatalogoFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         List<Producto> productos = new ArrayList<>();
         View cargando = view.findViewById(R.id.progreso);
+        TextView estado = view.findViewById(R.id.txtEstado);
 
         ProductoAdapter adapter = new ProductoAdapter(productos,
                 new FreskoDbHelper(requireContext()),
@@ -59,7 +62,7 @@ public class CatalogoFragment extends Fragment {
                 return true;
             }
         });
-    
+
         ApiClient.pedir("productos.php", null, new ApiClient.Respuesta() {
             @Override
             public void ok(JSONObject json) throws Exception {
@@ -74,12 +77,21 @@ public class CatalogoFragment extends Fragment {
                 }
                 adapter.cargar();
                 adapter.filtrar(buscador.getQuery().toString());
+                if (productos.isEmpty()) {
+                    estado.setVisibility(View.VISIBLE);
+                    estado.setText("El servidor responde pero no devuelve productos");
+                }
             }
 
             @Override
             public void error(String mensaje) {
                 if (getView() != view) return;
                 cargando.setVisibility(View.GONE);
+                Log.e("FRESKO", mensaje);
+                estado.setVisibility(View.VISIBLE);
+                estado.setText(mensaje + "\n\nToca aquí para reintentar");
+                estado.setOnClickListener(x -> getParentFragmentManager().beginTransaction()
+                        .replace(R.id.fragment_container, new CatalogoFragment()).commit());
                 Toast.makeText(requireContext(), mensaje, Toast.LENGTH_LONG).show();
             }
         });
