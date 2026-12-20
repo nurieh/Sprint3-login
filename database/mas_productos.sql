@@ -1,0 +1,22 @@
+-- Ejecutar en phpMyAdmin sobre fresko_db (después de importar fresko_db.sql)
+INSERT INTO `productos` (`id`,`nombre`,`descripcion`,`precio`,`categoria`,`imagen`,`stock`) VALUES
+(16, 'Fresas', 'Fresas de Huelva 500g', 3.29, 'Frutas y verduras', 'fresas.jpg', 30),
+(17, 'Aguacates', 'Aguacate Hass maduro', 2.89, 'Frutas y verduras', 'aguacates.jpg', 25),
+(18, 'Zanahorias', 'Zanahorias frescas 1kg', 1.35, 'Frutas y verduras', 'zanahorias.jpg', 50),
+(19, 'Lechuga', 'Lechuga romana fresca', 1.20, 'Frutas y verduras', 'lechuga.jpg', 35),
+(20, 'Mantequilla', 'Mantequilla sin sal 250g', 2.45, 'Lácteos', 'mantequilla.jpg', 28),
+(21, 'Huevos', 'Huevos camperos docena', 2.95, 'Lácteos', 'huevos.jpg', 40),
+(22, 'Nata para cocinar', 'Nata para cocinar 200ml', 1.10, 'Lácteos', 'nata.jpg', 33),
+(23, 'Baguette', 'Baguette crujiente', 0.85, 'Panadería', 'baguette.jpg', 30),
+(24, 'Magdalenas', 'Magdalenas caseras pack 6', 1.99, 'Panadería', 'magdalenas.jpg', 8),
+(25, 'Pan integral', 'Pan integral de molde', 1.65, 'Panadería', 'panintegral.jpg', 22),
+(26, 'Refresco de cola', 'Refresco de cola 2L', 1.89, 'Bebidas', 'cola.jpg', 55),
+(27, 'Cerveza rubia', 'Cerveza rubia pack 6', 4.50, 'Bebidas', 'cerveza.jpg', 36),
+(28, 'Café molido', 'Café molido natural 250g', 3.75, 'Bebidas', 'cafe.jpg', 20),
+(29, 'Té verde', 'Té verde 20 bolsitas', 2.20, 'Bebidas', 'te.jpg', 30),
+(30, 'Lentejas', 'Lentejas pardinas 1kg', 2.35, 'Despensa', 'lentejas.jpg', 38),
+(31, 'Galletas de avena', 'Galletas de avena 400g', 1.95, 'Despensa', 'galletas.jpg', 44),
+(32, 'Tomate frito', 'Tomate frito casero 400g', 1.25, 'Despensa', 'tomatefrito.jpg', 52),
+(33, 'Lavavajillas', 'Lavavajillas limón 750ml', 2.15, 'Limpieza', 'lavavajillas.jpg', 34),
+(34, 'Papel higiénico', 'Pack 12 rollos', 3.99, 'Limpieza', 'papel.jpg', 45),
+(35, 'Suavizante', 'Suavizante floral 2L', 3.25, 'Limpieza', 'suavizante.jpg', 9);
