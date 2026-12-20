@@ -5,69 +5,127 @@
     android:layout_height="wrap_content"
     android:layout_margin="6dp"
     app:cardBackgroundColor="@color/white"
-    app:cardCornerRadius="16dp">
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="10dp">
+        android:orientation="vertical">
 
-        <ImageView
-            android:id="@+id/imgProducto"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="100dp"
-            android:contentDescription="Imagen del producto"
-            android:scaleType="centerCrop" />
+            android:layout_height="120dp">
 
-        <ImageButton
-            android:id="@+id/btnFavorito"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_gravity="end"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Favorito" />
+            <ImageView
+                android:id="@+id/imgProducto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Imagen del producto"
+                android:scaleType="centerCrop" />
 
-        <TextView android:id="@+id/txtCategoria"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="@color/text_secondary" android:textSize="12sp" />
-
-        <TextView android:id="@+id/txtNombre"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:lines="2" android:textColor="@color/text_dark"
-            android:textSize="16sp" android:textStyle="bold" />
-
-        <TextView android:id="@+id/txtPrecio"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="@color/primary_blue" android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView android:id="@+id/txtStock"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="@color/text_secondary" android:textSize="12sp" />
+            <ImageButton
+                android:id="@+id/btnFavorito"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_circle"
+                android:contentDescription="Favorito"
+                android:elevation="2dp" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center">
+            android:orientation="vertical"
+            android:padding="10dp">
 
-            <Button android:id="@+id/btnMenos"
-                android:layout_width="48dp" android:layout_height="48dp"
-                android:padding="0dp" android:text="-" />
+            <TextView
+                android:id="@+id/txtCategoria"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_chip_cat"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:textColor="@color/primary_blue"
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
-            <TextView android:id="@+id/txtCantidad"
-                android:layout_width="40dp" android:layout_height="wrap_content"
-                android:gravity="center" android:textColor="@color/text_dark"
-                android:textSize="16sp" />
+            <TextView
+                android:id="@+id/txtNombre"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:minLines="2"
+                android:textColor="@color/text_dark"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
-            <Button android:id="@+id/btnMas"
-                android:layout_width="48dp" android:layout_height="48dp"
-                android:padding="0dp" android:text="+" />
+            <TextView
+                android:id="@+id/txtPrecio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/primary_blue"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtStock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_stepper"
+                android:gravity="center">
+
+                <Button
+                    android:id="@+id/btnMenos"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="44dp"
+                    android:layout_height="40dp"
+                    android:minWidth="0dp"
+                    android:padding="0dp"
+                    android:text="−"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/txtCantidad"
+                    android:layout_width="36dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textColor="@color/text_dark"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btnMas"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="44dp"
+                    android:layout_height="40dp"
+                    android:minWidth="0dp"
+                    android:padding="0dp"
+                    android:text="+"
+                    android:textSize="20sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAgregar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="@color/primary_blue"
+                android:text="Añadir"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                app:cornerRadius="12dp" />
         </LinearLayout>
-
-        <Button android:id="@+id/btnAgregar"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:backgroundTint="@color/primary_blue"
-            android:text="Añadir" android:textColor="@color/white" />
     </LinearLayout>
 </androidx.cardview.widget.CardView>

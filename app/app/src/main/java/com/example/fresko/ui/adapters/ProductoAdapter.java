@@ -35,12 +35,22 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Holder
         for (Producto p : todos) p.setFavorito(db.esFavorito(p.getId()));
     }
 
+    private String categoria = "";
+    private String busqueda = "";
+
+    public void setCategoria(String c) {
+        categoria = c;
+        filtrar(busqueda);
+    }
+
     public void filtrar(String texto) {
+        busqueda = texto;
         visibles.clear();
         String q = texto.toLowerCase().trim();
         for (Producto p : todos) {
-            if (p.getNombre().toLowerCase().contains(q)
-                    || p.getCategoria().toLowerCase().contains(q)) visibles.add(p);
+            boolean coincide = p.getNombre().toLowerCase().contains(q)
+                    || p.getCategoria().toLowerCase().contains(q);
+            if (coincide && (categoria.isEmpty() || p.getCategoria().equals(categoria))) visibles.add(p);
         }
         notifyDataSetChanged();
     }
@@ -58,7 +68,8 @@ public class ProductoAdapter extends RecyclerView.Adapter<ProductoAdapter.Holder
         h.nombre.setText(p.getNombre());
         h.categoria.setText(p.getCategoria());
         h.precio.setText(String.format(new Locale("es", "ES"), "%.2f €", p.getPrecio()));
-        h.stock.setText("Stock: " + p.getStock());
+        h.stock.setText(p.getStock() <= 10 ? "¡Últimas " + p.getStock() + " uds!" : "Stock: " + p.getStock());
+        h.stock.setTextColor(p.getStock() <= 10 ? 0xFFE65100 : 0xFF718096);
         h.cantidad.setText(String.valueOf(cantidades.getOrDefault(p.getId(), 1)));
         h.favorito.setImageResource(p.isFavorito()
                 ? android.R.drawable.btn_star_big_on : android.R.drawable.btn_star_big_off);

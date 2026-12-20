@@ -55,11 +55,11 @@ public class ApiClient {
                 try {
                     json = new JSONObject(texto.toString());
                 } catch (Exception e) {
-                    if (cuerpo == null && restantes > 0
-                            && (e instanceof ConnectException || e instanceof SocketTimeoutException)) {
-                        intentar(ruta, null, r, restantes - 1);
-                        return;
-                    }
+                if (cuerpo == null && restantes > 0
+                        && (e instanceof ConnectException || e instanceof SocketTimeoutException)) {
+                    intentar(ruta, null, r, restantes - 1);
+                    return;
+                }
                     throw new IOException("Respuesta no válida (" + codigo + ")");
                 }
                 if (codigo >= 400 || !json.optBoolean("success"))

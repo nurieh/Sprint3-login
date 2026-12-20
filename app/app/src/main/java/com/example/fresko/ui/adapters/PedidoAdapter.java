@@ -3,6 +3,7 @@ package com.example.fresko.ui.adapters;
 import android.view.*;
 import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
+import com.example.fresko.R;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import org.json.*;
 
@@ -13,7 +14,9 @@ public class PedidoAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
 
     private static TextView texto(ViewGroup parent) {
         TextView t = new TextView(parent.getContext());
-        t.setLayoutParams(new ViewGroup.LayoutParams(-1, -2));
+        ViewGroup.MarginLayoutParams lp = new ViewGroup.MarginLayoutParams(-1, -2);
+        lp.setMargins(16, 12, 16, 12);
+        t.setLayoutParams(lp);
         t.setPadding(32, 32, 32, 32);
         t.setTextSize(16);
         return t;
@@ -21,7 +24,10 @@ public class PedidoAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
 
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int type) {
-        return new RecyclerView.ViewHolder(texto(parent)) {};
+        TextView t = texto(parent);
+        t.setBackgroundResource(R.drawable.bg_card);
+        t.setTextColor(0xFF172033);
+        return new RecyclerView.ViewHolder(t) {};
     }
 
     @Override

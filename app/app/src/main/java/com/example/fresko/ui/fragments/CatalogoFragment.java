@@ -22,6 +22,8 @@ import android.widget.Toast;
 import com.example.fresko.network.ApiClient;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -62,7 +64,7 @@ public class CatalogoFragment extends Fragment {
                 return true;
             }
         });
-
+    
         ApiClient.pedir("productos.php", null, new ApiClient.Respuesta() {
             @Override
             public void ok(JSONObject json) throws Exception {
@@ -74,6 +76,20 @@ public class CatalogoFragment extends Fragment {
                     productos.add(new Producto(o.getInt("id"), o.getString("nombre"),
                             o.getString("categoria"), o.getDouble("precio"),
                             o.getInt("stock"), urlImagen(o.optString("imagen"))));
+                }
+                ChipGroup grupo = view.findViewById(R.id.chips);
+                java.util.Set<String> cats = new java.util.LinkedHashSet<>();
+                for (Producto p : productos) cats.add(p.getCategoria());
+                List<String> nombres = new ArrayList<>();
+                nombres.add("");
+                nombres.addAll(cats);
+                for (String c : nombres) {
+                    Chip chip = new Chip(requireContext());
+                    chip.setText(c.isEmpty() ? "Todos" : c);
+                    chip.setCheckable(true);
+                    chip.setChecked(c.isEmpty());
+                    chip.setOnClickListener(x -> adapter.setCategoria(c));
+                    grupo.addView(chip);
                 }
                 adapter.cargar();
                 adapter.filtrar(buscador.getQuery().toString());
